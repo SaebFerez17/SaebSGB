@@ -1,0 +1,527 @@
+<UserControl x:Class="SaebSMG.View.Bill.BillView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:SaebSMG.View.Bill"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1000">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="185"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Barra de herramientas ── -->
+        <Border Grid.Row="0"
+                Background="{StaticResource panelColor}"
+                CornerRadius="10" Padding="12,10"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="10"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <RadioButton Grid.Column="0"
+                             Style="{StaticResource TabButtonStyle}"
+                             Tag="{StaticResource color1}"
+                             IsChecked="True"
+                             Command="{Binding ShowPendingCommand}">
+                    <TextBlock Text="Pendientes" Style="{StaticResource TabButtonText}"/>
+                </RadioButton>
+
+                <RadioButton Grid.Column="2"
+                             Style="{StaticResource TabButtonStyle}"
+                             Tag="{StaticResource color4}"
+                             Command="{Binding ShowHistoryCommand}">
+                    <TextBlock Text="Historial" Style="{StaticResource TabButtonText}"/>
+                </RadioButton>
+
+                <TextBox Grid.Column="4"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource SearchBoxStyle}"
+                         Visibility="{Binding IsPendingMode, Converter={StaticResource BoolToVisibility}}"/>
+
+                <Button Grid.Column="6"
+                        Content="Ordenar por fecha"
+                        Command="{Binding SortByDateCommand}"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Background="{StaticResource panelColor}"
+                        Visibility="{Binding IsPendingMode, Converter={StaticResource BoolToVisibility}}"/>
+
+                <Button Grid.Column="8"
+                        Content="+ Agregar"
+                        Command="{Binding CreateBillCommand}"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Background="{StaticResource buttonBackground}"/>
+            </Grid>
+        </Border>
+
+        <!-- ── Label turno ── -->
+        <TextBlock Grid.Row="1"
+                   Text="TURNO DEL D&#205;A — arrastra facturas aqu&#237;"
+                   FontSize="11" FontWeight="Medium"
+                   Foreground="{StaticResource plainTextColor1}"
+                   FontFamily="{StaticResource Montserrat}"
+                   Margin="0,0,0,4"
+                   Visibility="{Binding IsPendingMode, Converter={StaticResource BoolToVisibility}}"/>
+
+        <!-- ── Zona turno ── -->
+        <Border Grid.Row="2"
+                x:Name="TurnZone"
+                Visibility="{Binding IsPendingMode, Converter={StaticResource BoolToVisibility}}"
+                Background="{StaticResource panelColor}"
+                CornerRadius="10"
+                BorderBrush="{StaticResource color9}"
+                BorderThickness="1"
+                Margin="0,0,0,10"
+                AllowDrop="True"
+                Drop="TurnZone_Drop"
+                DragOver="TurnZone_DragOver">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding TurnBills}" Padding="10,8">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border CornerRadius="8" Padding="14,12"
+                                    Margin="0,0,8,0"
+                                    Background="{StaticResource panelActiveColor}"
+                                    BorderBrush="{StaticResource color9}"
+                                    BorderThickness="1"
+                                    Width="210"
+                                    AllowDrop="True"
+                                    DragOver="TurnCard_DragOver"
+                                    Drop="TurnCard_Drop">
+                                <Grid>
+                                    <StackPanel>
+                                        <Grid Cursor="Hand"
+                                              PreviewMouseLeftButtonDown="TurnCard_MouseDown"
+                                              PreviewMouseMove="TurnCard_MouseMove">
+                                            <StackPanel Margin="0,0,28,0">
+                                                <TextBlock Text="{Binding BillTitle}"
+                                                           FontSize="15" FontWeight="Medium"
+                                                           Foreground="{StaticResource color9}"
+                                                           FontFamily="{StaticResource Montserrat}"/>
+                                                <TextBlock Text="{Binding ClientName}"
+                                                           FontSize="13" Foreground="{StaticResource titleColor2}"
+                                                           FontFamily="{StaticResource Montserrat}"
+                                                           TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding DateFormatted}"
+                                                           FontSize="13" Foreground="{StaticResource plainTextColor1}"
+                                                           FontFamily="{StaticResource Montserrat}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <Button Content="Abrir"
+                                                Command="{Binding OpenCommand}"
+                                                Style="{StaticResource ActionButtonStyle}"
+                                                Background="{StaticResource buttonBackground}"
+                                                FontSize="13"
+                                                Height="32"
+                                                Margin="0,10,0,0"/>
+                                    </StackPanel>
+
+                                    <!-- Botón de vista previa (mantener presionado) -->
+                                    <Button x:Name="TurnPreviewButton"
+                                            HorizontalAlignment="Right" VerticalAlignment="Top"
+                                            Width="26" Height="26"
+                                            Content="&#128065;"
+                                            FontSize="12"
+                                            Foreground="{StaticResource titleColor2}"
+                                            Cursor="Hand"
+                                            ToolTip="Mantén presionado para ver el contenido"
+                                            PreviewMouseLeftButtonDown="TurnPreview_MouseDown"
+                                            PreviewMouseLeftButtonUp="TurnPreview_MouseUp"
+                                            MouseLeave="TurnPreview_MouseLeave">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="bd"
+                                                                    Background="{StaticResource buttonBackground}"
+                                                                    CornerRadius="13"
+                                                                    BorderBrush="{StaticResource color1}"
+                                                                    BorderThickness="1">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="bd" Property="Background" Value="{StaticResource color9}"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+
+                                    <!-- Popup de vista previa -->
+                                    <Popup PlacementTarget="{Binding ElementName=TurnPreviewButton}"
+                                           Placement="Right"
+                                           HorizontalOffset="8"
+                                           AllowsTransparency="True"
+                                           PopupAnimation="Fade"
+                                           StaysOpen="True"
+                                           IsOpen="{Binding IsPreviewOpen}">
+                                        <Border CornerRadius="12" Padding="22" MinWidth="460" MaxWidth="620"
+                                                Background="{StaticResource panelColor}"
+                                                BorderBrush="{StaticResource color9}"
+                                                BorderThickness="1">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding BillTitle}"
+                                                           FontFamily="{StaticResource Montserrat}"
+                                                           FontSize="19" FontWeight="Medium"
+                                                           Foreground="{StaticResource titleColor1}"
+                                                           Margin="0,0,0,3"/>
+                                                <TextBlock Text="{Binding ClientName, StringFormat='Cliente: {0}'}"
+                                                           FontFamily="{StaticResource Montserrat}"
+                                                           FontSize="15"
+                                                           Foreground="{StaticResource titleColor2}"
+                                                           Margin="0,0,0,12"/>
+
+                                                <Grid Margin="0,0,0,6">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Grid.Column="0" Text="Código" Width="75"
+                                                               FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                               Foreground="{StaticResource plainTextColor1}"/>
+                                                    <TextBlock Grid.Column="1" Text="Material"
+                                                               FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                               Foreground="{StaticResource plainTextColor1}"/>
+                                                    <TextBlock Grid.Column="2" Text="Cant."
+                                                               FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                               Foreground="{StaticResource plainTextColor1}"/>
+                                                </Grid>
+                                                <Border Height="1" Background="{StaticResource color1}" Margin="0,0,0,6"/>
+
+                                                <ScrollViewer MaxHeight="440" VerticalScrollBarVisibility="Auto">
+                                                    <ItemsControl ItemsSource="{Binding PreviewItems}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Grid Margin="0,3">
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+                                                                    <TextBlock Grid.Column="0" Text="{Binding Code}" Width="75"
+                                                                               VerticalAlignment="Top"
+                                                                               FontFamily="{StaticResource Montserrat}" FontSize="15"
+                                                                               Foreground="{StaticResource titleColor2}"/>
+                                                                    <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                                                               FontFamily="{StaticResource Montserrat}" FontSize="15"
+                                                                               Foreground="{StaticResource titleColor1}"
+                                                                               TextWrapping="Wrap"
+                                                                               VerticalAlignment="Top"
+                                                                               Margin="0,0,10,0"/>
+                                                                    <TextBlock Grid.Column="2" Text="{Binding Quantity}"
+                                                                               VerticalAlignment="Top"
+                                                                               FontFamily="{StaticResource Montserrat}" FontSize="15"
+                                                                               Foreground="{StaticResource titleColor1}"/>
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+
+                                                <TextBlock Text="Sin ítems registrados"
+                                                           FontFamily="{StaticResource Montserrat}" FontSize="15"
+                                                           Foreground="{StaticResource plainTextColor1}"
+                                                           Visibility="{Binding PreviewEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Popup>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- ── Label facturas ── -->
+        <TextBlock Grid.Row="3"
+                   Text="TODAS LAS FACTURAS"
+                   FontSize="11" FontWeight="Medium"
+                   Foreground="{StaticResource plainTextColor1}"
+                   FontFamily="{StaticResource Montserrat}"
+                   Margin="0,0,0,4"
+                   Visibility="{Binding IsPendingMode, Converter={StaticResource BoolToVisibility}}"/>
+
+        <!-- ── Grid de facturas ── -->
+        <ScrollViewer Grid.Row="4"
+                      VerticalScrollBarVisibility="Auto"
+                      Padding="4"
+                      AllowDrop="True"
+                      Drop="BillsZone_Drop"
+                      DragOver="BillsZone_DragOver"
+                      Visibility="{Binding IsPendingMode, Converter={StaticResource BoolToVisibility}}">
+            <ItemsControl ItemsSource="{Binding Bills}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="3" VerticalAlignment="Top"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <local:BillCardView DataContext="{Binding}"
+                                            Margin="4"
+                                            AllowDrop="True"
+                                            DragOver="ListCard_DragOver"
+                                            Drop="ListCard_Drop"/>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- ══════════════ PANEL HISTORIAL (facturas entregadas) ══════════════ -->
+        <Grid Grid.Row="1" Grid.RowSpan="4"
+              Visibility="{Binding IsHistoryMode, Converter={StaticResource BoolToVisibility}}">
+          <Grid DataContext="{Binding History}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- ── Filtros ── -->
+            <Border Grid.Row="0" Background="{StaticResource panelColor}"
+                    CornerRadius="10" Padding="12,10" Margin="0,0,0,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Desde" FontSize="11" Foreground="{StaticResource plainTextColor1}"
+                                   FontFamily="{StaticResource Montserrat}" Margin="0,0,0,4"/>
+                        <DatePicker SelectedDate="{Binding DateFrom}" Width="150"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Hasta" FontSize="11" Foreground="{StaticResource plainTextColor1}"
+                                   FontFamily="{StaticResource Montserrat}" Margin="0,0,0,4"/>
+                        <DatePicker SelectedDate="{Binding DateTo}" Width="150"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="4">
+                        <TextBlock Text="Cliente / N° factura" FontSize="11" Foreground="{StaticResource plainTextColor1}"
+                                   FontFamily="{StaticResource Montserrat}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding ClientSearch, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource SearchBoxStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="6">
+                        <TextBlock Text="Producto (código o nombre)" FontSize="11" Foreground="{StaticResource plainTextColor1}"
+                                   FontFamily="{StaticResource Montserrat}" Margin="0,0,0,4"/>
+                        <TextBox Text="{Binding ProductSearch, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource SearchBoxStyle}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="8" Orientation="Horizontal" VerticalAlignment="Bottom">
+                        <Button Content="Todo"
+                                Command="{Binding ShowAllCommand}"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Background="{StaticResource buttonBackground}"
+                                ToolTip="Mostrar todas las facturas entregadas"
+                                Margin="0,0,8,0"/>
+                        <Button Content="Limpiar"
+                                Command="{Binding ClearFiltersCommand}"
+                                Style="{StaticResource ClearFilterButton}"
+                                ToolTip="Volver a las facturas de hoy"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ── Tabla ── -->
+            <Border Grid.Row="1" CornerRadius="10" Background="{StaticResource panelColor}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DataGrid Grid.Row="0"
+                              Style="{StaticResource CrudDataGridStyle}"
+                              ItemsSource="{Binding Rows}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              CanUserAddRows="False">
+                        <DataGrid.Columns>
+                            <!-- Vista previa (mantener presionado) + abrir -->
+                            <DataGridTemplateColumn Header="" Width="120">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <Button x:Name="HistoryPreviewButton"
+                                                    Width="30" Height="30"
+                                                    HorizontalAlignment="Center"
+                                                    Content="&#128065;"
+                                                    FontSize="14"
+                                                    Foreground="{StaticResource titleColor2}"
+                                                    Cursor="Hand"
+                                                    ToolTip="Mantén presionado para ver el contenido"
+                                                    PreviewMouseLeftButtonDown="HistoryPreview_MouseDown"
+                                                    PreviewMouseLeftButtonUp="HistoryPreview_MouseUp"
+                                                    MouseLeave="HistoryPreview_MouseLeave">
+                                                <Button.Style>
+                                                    <Style TargetType="Button">
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="bd"
+                                                                            Background="{StaticResource buttonBackground}"
+                                                                            CornerRadius="15"
+                                                                            BorderBrush="{StaticResource color1}"
+                                                                            BorderThickness="1">
+                                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                                            <Setter TargetName="bd" Property="Background" Value="{StaticResource color9}"/>
+                                                                        </Trigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+
+                                            <Button Content="Abrir"
+                                                    Command="{Binding OpenCommand}"
+                                                    Style="{StaticResource ActionButtonStyle}"
+                                                    Background="{StaticResource buttonBackground}"
+                                                    FontSize="12" Height="30" Margin="4,0,0,0"
+                                                    ToolTip="Ver factura (solo lectura)"/>
+
+                                            <Popup PlacementTarget="{Binding ElementName=HistoryPreviewButton}"
+                                                   Placement="Right"
+                                                   HorizontalOffset="8"
+                                                   AllowsTransparency="True"
+                                                   PopupAnimation="Fade"
+                                                   StaysOpen="True"
+                                                   IsOpen="{Binding IsPreviewOpen}">
+                                                <Border CornerRadius="12" Padding="22" MinWidth="460" MaxWidth="620"
+                                                        Background="{StaticResource panelColor}"
+                                                        BorderBrush="{StaticResource color9}"
+                                                        BorderThickness="1">
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding BillTitle}"
+                                                                   FontFamily="{StaticResource Montserrat}"
+                                                                   FontSize="19" FontWeight="Medium"
+                                                                   Foreground="{StaticResource titleColor1}"
+                                                                   Margin="0,0,0,3"/>
+                                                        <TextBlock Text="{Binding ClientName, StringFormat='Cliente: {0}'}"
+                                                                   FontFamily="{StaticResource Montserrat}"
+                                                                   FontSize="15"
+                                                                   Foreground="{StaticResource titleColor2}"
+                                                                   Margin="0,0,0,12"/>
+
+                                                        <Grid Margin="0,0,0,6">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="Código" Width="75"
+                                                                       FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                                       Foreground="{StaticResource plainTextColor1}"/>
+                                                            <TextBlock Grid.Column="1" Text="Material"
+                                                                       FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                                       Foreground="{StaticResource plainTextColor1}"/>
+                                                            <TextBlock Grid.Column="2" Text="Cant."
+                                                                       FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                                       Foreground="{StaticResource plainTextColor1}"/>
+                                                        </Grid>
+                                                        <Border Height="1" Background="{StaticResource color1}" Margin="0,0,0,6"/>
+
+                                                        <ScrollViewer MaxHeight="440" VerticalScrollBarVisibility="Auto">
+                                                            <ItemsControl ItemsSource="{Binding PreviewItems}">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <Grid Margin="0,3">
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="*"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <TextBlock Grid.Column="0" Text="{Binding Code}" Width="75"
+                                                                                       VerticalAlignment="Top"
+                                                                                       FontFamily="{StaticResource Montserrat}" FontSize="15"
+                                                                                       Foreground="{StaticResource titleColor2}"/>
+                                                                            <TextBlock Grid.Column="1" Text="{Binding Name}"
+                                                                                       FontFamily="{StaticResource Montserrat}" FontSize="15"
+                                                                                       Foreground="{StaticResource titleColor1}"
+                                                                                       TextWrapping="Wrap"
+                                                                                       VerticalAlignment="Top"
+                                                                                       Margin="0,0,10,0"/>
+                                                                            <TextBlock Grid.Column="2" Text="{Binding Quantity}"
+                                                                                       VerticalAlignment="Top"
+                                                                                       FontFamily="{StaticResource Montserrat}" FontSize="15"
+                                                                                       Foreground="{StaticResource titleColor1}"/>
+                                                                        </Grid>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </ScrollViewer>
+
+                                                        <TextBlock Text="Sin ítems registrados"
+                                                                   FontFamily="{StaticResource Montserrat}" FontSize="15"
+                                                                   Foreground="{StaticResource plainTextColor1}"
+                                                                   Visibility="{Binding PreviewEmpty, Converter={StaticResource BoolToVisibility}}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </Popup>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="N° Factura" Binding="{Binding BillNumber}" Width="110"/>
+                            <DataGridTextColumn Header="Cliente"    Binding="{Binding ClientName}" Width="*"/>
+                            <DataGridTextColumn Header="Fecha"      Binding="{Binding DateFormatted}" Width="120"/>
+                            <DataGridTextColumn Header="Artículos"  Binding="{Binding ItemsCount}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBlock Grid.Row="1"
+                               Text="{Binding ResultSummary}"
+                               Margin="14,8"
+                               FontSize="12"
+                               FontFamily="{StaticResource Montserrat}"
+                               Foreground="{StaticResource plainTextColor1}"/>
+                </Grid>
+            </Border>
+          </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

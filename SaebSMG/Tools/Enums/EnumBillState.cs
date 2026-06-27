@@ -13,4 +13,17 @@ namespace SaebSMG.Tools.Enums
         Delivered = 2,
         Frozen = 3
     }
+
+    public static class EnumBillStateExtensions
+    {
+        /// <summary>Nombre del estado en español para mostrar en la interfaz.</summary>
+        public static string ToSpanish(this EnumBillState state) => state switch
+        {
+            EnumBillState.Pending   => "Pendiente",
+            EnumBillState.Delivered => "Entregada",
+            EnumBillState.Canceled  => "Cancelada",
+            EnumBillState.Frozen    => "Congelada",
+            _ => state.ToString()
+        };
+    }
 }

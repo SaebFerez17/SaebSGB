@@ -1,0 +1,272 @@
+<UserControl x:Class="SaebSMG.View.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="1000">
+
+    <Grid Margin="5,0,5,5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Encabezado -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock Text="Panel de control"
+                       FontFamily="{StaticResource Montserrat}"
+                       FontSize="18" FontWeight="Bold"
+                       Foreground="{StaticResource titleColor1}"
+                       VerticalAlignment="Center"/>
+            <Button HorizontalAlignment="Right"
+                    Style="{StaticResource IconlButtonStyle}"
+                    Command="{Binding RefreshCommand}"
+                    ToolTip="Actualizar"
+                    Width="32">
+                <fa:IconImage Icon="RotateRight" Width="18" Height="18"
+                              Foreground="{StaticResource titleColor2}"/>
+            </Button>
+        </Grid>
+
+        <!-- Tarjetas de resumen -->
+        <UniformGrid Grid.Row="1" Columns="3" Margin="0,0,0,14">
+
+            <!-- Envíos pendientes -->
+            <Border Margin="0,0,8,0" CornerRadius="12" Padding="18,14"
+                    BorderThickness="1" BorderBrush="{StaticResource color6}">
+                <Border.Background>
+                    <SolidColorBrush Color="#0E2B57"/>
+                </Border.Background>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PendingShipmentsCount}"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="42" FontWeight="Bold"
+                                   Foreground="{StaticResource color6}"
+                                   LineHeight="46"/>
+                        <TextBlock Text="Envíos pendientes"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="12"
+                                   Foreground="{StaticResource titleColor2}"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <fa:IconImage Grid.Column="1" Icon="TruckFast"
+                                  Width="46" Height="46"
+                                  Foreground="{StaticResource color6}"
+                                  Opacity="0.3"
+                                  VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Facturas del día -->
+            <Border Margin="4,0" CornerRadius="12" Padding="18,14"
+                    BorderThickness="1" BorderBrush="{StaticResource color3}">
+                <Border.Background>
+                    <SolidColorBrush Color="#0E2B57"/>
+                </Border.Background>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TodayBillsCount}"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="42" FontWeight="Bold"
+                                   Foreground="{StaticResource color3}"
+                                   LineHeight="46"/>
+                        <TextBlock Text="Facturas del día"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="12"
+                                   Foreground="{StaticResource titleColor2}"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <fa:IconImage Grid.Column="1" Icon="ClipboardList"
+                                  Width="46" Height="46"
+                                  Foreground="{StaticResource color3}"
+                                  Opacity="0.3"
+                                  VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+
+            <!-- Alertas de stock -->
+            <Border Margin="8,0,0,0" CornerRadius="12" Padding="18,14"
+                    BorderThickness="1" BorderBrush="{StaticResource color7}">
+                <Border.Background>
+                    <SolidColorBrush Color="#0E2B57"/>
+                </Border.Background>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding LowStockCount}"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="42" FontWeight="Bold"
+                                   Foreground="{StaticResource color7}"
+                                   LineHeight="46"/>
+                        <TextBlock Text="Alertas de stock"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="12"
+                                   Foreground="{StaticResource titleColor2}"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <fa:IconImage Grid.Column="1" Icon="ExclamationTriangle"
+                                  Width="46" Height="46"
+                                  Foreground="{StaticResource color7}"
+                                  Opacity="0.3"
+                                  VerticalAlignment="Center"/>
+                </Grid>
+            </Border>
+        </UniformGrid>
+
+        <!-- Listas -->
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Envíos en proceso -->
+            <Border Grid.Column="0" CornerRadius="12" Padding="14"
+                    Background="{StaticResource panelColor}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <fa:IconImage Icon="TruckFast" Width="15" Height="15"
+                                      Foreground="{StaticResource color6}"
+                                      Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Envíos en proceso"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource titleColor1}"/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding RecentPendingShipments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,6" Padding="12,10"
+                                                CornerRadius="8" Background="#112759">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock FontFamily="{StaticResource Montserrat}">
+                                                        <Run Text="Envío #" Foreground="{StaticResource titleColor3}" FontSize="11"/>
+                                                        <Run Text="{Binding Id}" Foreground="{StaticResource titleColor1}" FontSize="14" FontWeight="Bold"/>
+                                                    </TextBlock>
+                                                    <TextBlock Margin="0,3,0,0" FontFamily="{StaticResource Montserrat}">
+                                                        <Run Text="{Binding TotalWeight, StringFormat={}{0:N2}}" Foreground="{StaticResource color6}" FontSize="12"/>
+                                                        <Run Text=" kg" Foreground="{StaticResource titleColor3}" FontSize="11"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding CreationDate, StringFormat=dd/MM/yyyy}"
+                                                           FontFamily="{StaticResource Montserrat}"
+                                                           FontSize="11"
+                                                           Foreground="{StaticResource titleColor3}"
+                                                           VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="No hay envíos pendientes"
+                                       FontFamily="{StaticResource Montserrat}"
+                                       FontSize="12" FontStyle="Italic"
+                                       Foreground="{StaticResource titleColor3}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,24"
+                                       Visibility="{Binding NoPendingShipments, Converter={StaticResource BoolToVisibility}}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Facturas del día -->
+            <Border Grid.Column="2" CornerRadius="12" Padding="14"
+                    Background="{StaticResource panelColor}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <fa:IconImage Icon="ClipboardList" Width="15" Height="15"
+                                      Foreground="{StaticResource color3}"
+                                      Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="Facturas del día"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{StaticResource titleColor1}"/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding TodayBills}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Margin="0,0,0,6" Padding="12,10"
+                                                CornerRadius="8" Background="#112759">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel>
+                                                    <TextBlock FontFamily="{StaticResource Montserrat}">
+                                                        <Run Text="Factura #" Foreground="{StaticResource titleColor3}" FontSize="11"/>
+                                                        <Run Text="{Binding BillNumber}" Foreground="{StaticResource titleColor1}" FontSize="14" FontWeight="Bold"/>
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding Address}"
+                                                               FontFamily="{StaticResource Montserrat}"
+                                                               FontSize="11"
+                                                               Foreground="{StaticResource titleColor3}"
+                                                               Margin="0,3,0,0"
+                                                               TextTrimming="CharacterEllipsis"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="1"
+                                                           Text="{Binding CreationDate, StringFormat=HH:mm}"
+                                                           FontFamily="{StaticResource Montserrat}"
+                                                           FontSize="11"
+                                                           Foreground="{StaticResource color3}"
+                                                           VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <TextBlock Text="No hay facturas creadas hoy"
+                                       FontFamily="{StaticResource Montserrat}"
+                                       FontSize="12" FontStyle="Italic"
+                                       Foreground="{StaticResource titleColor3}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,24"
+                                       Visibility="{Binding NoTodayBills, Converter={StaticResource BoolToVisibility}}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

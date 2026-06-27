@@ -24,7 +24,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -42,7 +43,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -50,14 +52,15 @@ namespace SaebSMG.Repository.Entregas
         {
             try
             {
-                string sql = @"INSERT INTO ShipmentDetails (ShipmentId, ItemId, StoreId, Quantity)
-                       VALUES (@ShipmentId, @ItemId, @StoreId, @Quantity)";
+                string sql = @"INSERT INTO ShipmentDetails (ShipmentId, ItemId, StoreId, Quantity, BillId)
+                       VALUES (@ShipmentId, @ItemId, @StoreId, @Quantity, @BillId)";
                 connection.Execute(sql, detail, transaction);
                 return Result.Ok(EnumTypeStates.Created, "Detalle guardado correctamente");
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -71,7 +74,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result GetTotalDispatchedByBill(int billId, out Dictionary<int, decimal> totals, SqlConnection connection, SqlTransaction transaction)
@@ -81,8 +85,7 @@ namespace SaebSMG.Repository.Entregas
             {
                 string sql = @"SELECT sd.ItemId, SUM(sd.Quantity) as Total
                        FROM ShipmentDetails sd
-                       INNER JOIN Shipments s ON sd.ShipmentId = s.Id
-                       WHERE s.BillId = @billId
+                       WHERE sd.BillId = @billId
                        GROUP BY sd.ItemId";
 
                 var result = connection.Query<(int ItemId, decimal Total)>(sql, new { billId }, transaction);
@@ -91,7 +94,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result GetTotalDispatchedByBill(int billId, out Dictionary<int, decimal> totals)
@@ -102,8 +106,7 @@ namespace SaebSMG.Repository.Entregas
                 using SqlConnection connection = ConnectionDB.GetConnection();
                 string sql = @"SELECT sd.ItemId, SUM(sd.Quantity) as Total
                        FROM ShipmentDetails sd
-                       INNER JOIN Shipments s ON sd.ShipmentId = s.Id
-                       WHERE s.BillId = @billId
+                       WHERE sd.BillId = @billId
                        GROUP BY sd.ItemId";
                 var result = connection.Query<(int ItemId, decimal Total)>(sql, new { billId });
                 totals = result.ToDictionary(x => x.ItemId, x => x.Total);
@@ -111,7 +114,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
     }

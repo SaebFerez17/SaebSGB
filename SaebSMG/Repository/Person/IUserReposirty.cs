@@ -18,7 +18,11 @@ namespace SaebSMG.Repository.Person
         Result GetById(int id, out User user);
         Result GetByUsername(string username, out User user);
         Result GetAll(out List<User> users);
+        Result GetAll(bool? active, out List<User> users);
+        Result Search(string text, bool isDeleted, out List<User> users);
+        Result Activate(int id);
         Result Exist(string username, out bool exists);
+        Result UpdatePassword(int userId, string hashedPassword);
     }
 
 }

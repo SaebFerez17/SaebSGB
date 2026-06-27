@@ -23,7 +23,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -40,7 +41,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -51,14 +53,18 @@ namespace SaebSMG.Repository.Entregas
             {
                 using SqlConnection connection = ConnectionDB.GetConnection();
                 shipments = connection.Query<Shipment>(
-                    "SELECT * FROM Shipments WHERE BillId = @billId ORDER BY Id DESC",
+                    @"SELECT DISTINCT s.* FROM Shipments s
+                      INNER JOIN ShipmentDetails sd ON sd.ShipmentId = s.Id
+                      WHERE sd.BillId = @billId
+                      ORDER BY s.Id DESC",
                     new { billId }
                 ).ToList();
                 return Result.Ok(EnumTypeStates.Success, "Envíos obtenidos correctamente");
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -67,14 +73,13 @@ namespace SaebSMG.Repository.Entregas
             id = 0;
             try
             {
-                string sql = @"INSERT INTO Shipments (FreighterId, BillId, TotalWeight, CreationDate, IsDelivered)
-               VALUES (@FreighterId, @BillId, @TotalWeight, @CreationDate, 0);
+                string sql = @"INSERT INTO Shipments (FreighterId, TotalWeight, CreationDate, IsDelivered)
+               VALUES (@FreighterId, @TotalWeight, @CreationDate, 0);
                SELECT CAST(SCOPE_IDENTITY() as int);";
 
                 id = connection.ExecuteScalar<int>(sql, new
                 {
                     shipment.FreighterId,
-                    shipment.BillId,
                     shipment.TotalWeight,
                     CreationDate = DateTime.Now
                 }, transaction);
@@ -83,7 +88,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -101,7 +107,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result GetAllPending(out List<Shipment> shipments)
@@ -117,7 +124,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -132,7 +140,8 @@ namespace SaebSMG.Repository.Entregas
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
     }

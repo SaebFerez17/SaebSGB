@@ -39,10 +39,5 @@ namespace SaebSMG.View
         {
             Application.Current.MainWindow.WindowState = WindowState.Minimized;
         }
-
-        private void btnLogin_Click(object sender, RoutedEventArgs e)
-        {
-
-        }
     }
 }

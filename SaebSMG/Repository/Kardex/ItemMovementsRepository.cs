@@ -24,7 +24,8 @@ namespace SaebSMG.Repository.Kardex
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -42,7 +43,8 @@ namespace SaebSMG.Repository.Kardex
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -60,7 +62,8 @@ namespace SaebSMG.Repository.Kardex
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -78,7 +81,8 @@ namespace SaebSMG.Repository.Kardex
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -94,7 +98,8 @@ namespace SaebSMG.Repository.Kardex
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -109,7 +114,8 @@ namespace SaebSMG.Repository.Kardex
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -133,7 +139,8 @@ namespace SaebSMG.Repository.Kardex
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result GetAllWithDetails(out DataTable result)
@@ -190,7 +197,74 @@ namespace SaebSMG.Repository.Kardex
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
+            }
+        }
+
+        public Result GetAllWithDetailsFiltered(string search, DateTime? from, DateTime? to, out DataTable result)
+        {
+            result = new DataTable();
+            try
+            {
+                using SqlConnection connection = ConnectionDB.GetConnection();
+
+                string sql = @"
+            SELECT 
+                m.Id,
+                i.Code        AS Código,
+                i.Name        AS Ítem,
+                st.Name       AS Bodega,
+                m.Quantity    AS Cantidad,
+                m.MovementType,
+                m.MovementDate AS Fecha,
+                m.Reference   AS Referencia,
+                m.ReferenceId
+            FROM ItemMovements m
+            INNER JOIN Items  i  ON m.ItemId  = i.Id
+            INNER JOIN Stores st ON m.StoreId = st.Id
+            WHERE 1=1
+                AND (@from   IS NULL OR m.MovementDate >= @from)
+                AND (@to     IS NULL OR m.MovementDate <= @to)
+                AND (@search IS NULL OR @search = ''
+                    OR i.Name      LIKE '%' + @search + '%'
+                    OR i.Code      LIKE '%' + @search + '%'
+                    OR m.Reference LIKE '%' + @search + '%')
+            ORDER BY m.MovementDate DESC";
+
+                var rows = connection.Query(sql, new { from, to, search }).ToList();
+
+                result.Columns.Add("Id");
+                result.Columns.Add("Código");
+                result.Columns.Add("Ítem");
+                result.Columns.Add("Bodega");
+                result.Columns.Add("Cantidad");
+                result.Columns.Add("Tipo");
+                result.Columns.Add("Fecha");
+                result.Columns.Add("Referencia");
+                result.Columns.Add("ReferenceId");
+
+                foreach (var r in rows)
+                {
+                    var row = result.NewRow();
+                    row["Id"] = r.Id;
+                    row["Código"] = r.Código;
+                    row["Ítem"] = r.Ítem;
+                    row["Bodega"] = r.Bodega;
+                    row["Cantidad"] = r.Cantidad;
+                    row["Tipo"] = ((EnumMovementType)(int)r.MovementType).ToString();
+                    row["Fecha"] = ((DateTime)r.Fecha).ToString("dd/MM/yyyy HH:mm");
+                    row["Referencia"] = r.Referencia;
+                    row["ReferenceId"] = r.ReferenceId;
+                    result.Rows.Add(row);
+                }
+
+                return Result.Ok(EnumTypeStates.Success, "Movimientos obtenidos correctamente");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
     }

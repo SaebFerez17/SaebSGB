@@ -1,0 +1,148 @@
+<UserControl x:Class="SaebSMG.View.TablaView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:fa="http://schemas.awesome.incremented/wpf/xaml/fontawesome.sharp"
+             xmlns:viewModel="clr-namespace:SaebSMG.ViewModel"
+             xmlns:vmInventory="clr-namespace:SaebSMG.ViewModel.Inventory"
+             xmlns:local="clr-namespace:SaebSMG.View"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="1000">
+
+    <UserControl.DataContext>
+        <viewModel:TablaViewModel/>
+    </UserControl.DataContext>
+
+    <UserControl.Resources>
+        <!-- DataTemplates para navegación interna -->
+        <DataTemplate DataType="{x:Type viewModel:ClientViewModel}">
+            <local:ClientView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModel:SupplierViewModel}">
+            <local:SupplierView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type viewModel:FreighterViewModel}">
+            <local:FreighterView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vmInventory:StoreViewModel}">
+            <local:StoreView/>
+        </DataTemplate>
+
+        <!-- Estilo RadioButton horizontal — replica el menú lateral -->
+        <Style x:Key="TabButtonStyle" TargetType="RadioButton">
+            <Setter Property="Height" Value="42"/>
+            <Setter Property="Padding" Value="16,0"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource titleColor2}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="FontFamily" Value="{DynamicResource Montserrat}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="0,0,0,3"
+                                CornerRadius="8,8,0,0"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource panelOverColor}"/>
+                    <Setter Property="BorderBrush" Value="{Binding Path=Tag, RelativeSource={RelativeSource Self}}"/>
+                    <Setter Property="Foreground" Value="{StaticResource titleColor1}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{StaticResource panelActiveColor}"/>
+                    <Setter Property="BorderBrush" Value="{Binding Path=Tag, RelativeSource={RelativeSource Self}}"/>
+                    <Setter Property="Foreground" Value="{Binding Path=Tag, RelativeSource={RelativeSource Self}}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="TabButtonIcon" TargetType="fa:IconImage">
+            <Setter Property="Foreground" Value="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+
+        <Style x:Key="TabButtonText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{Binding Path=Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
+            <Setter Property="FontFamily" Value="{DynamicResource Montserrat}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>  <!-- Barra de tabs -->
+            <RowDefinition Height="*"/>     <!-- Contenido -->
+        </Grid.RowDefinitions>
+
+        <!-- Barra de tabs horizontal -->
+        <Border Grid.Row="0"
+                Background="{StaticResource panelColor}"
+                CornerRadius="10,10,0,0"
+                Padding="10,6,10,0">
+            <StackPanel Orientation="Horizontal">
+
+                <RadioButton Style="{StaticResource TabButtonStyle}"
+                             Tag="{StaticResource color3}"
+                             Command="{Binding ShowClientCommand}"
+                             IsChecked="True">
+                    <StackPanel Orientation="Horizontal">
+                        <fa:IconImage Icon="UserGroup" Style="{StaticResource TabButtonIcon}"/>
+                        <TextBlock Text="Clientes" Style="{StaticResource TabButtonText}"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton Style="{StaticResource TabButtonStyle}"
+                             Tag="{StaticResource color5}"
+                             Command="{Binding ShowSupplierCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <fa:IconImage Icon="Building" Style="{StaticResource TabButtonIcon}"/>
+                        <TextBlock Text="Proveedores" Style="{StaticResource TabButtonText}"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton Style="{StaticResource TabButtonStyle}"
+                             Tag="{StaticResource color4}"
+                             Command="{Binding ShowFreighterCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <fa:IconImage Icon="Truck" Style="{StaticResource TabButtonIcon}"/>
+                        <TextBlock Text="Transportistas" Style="{StaticResource TabButtonText}"/>
+                    </StackPanel>
+                </RadioButton>
+
+                <RadioButton Style="{StaticResource TabButtonStyle}"
+                             Tag="{StaticResource color9}"
+                             Command="{Binding ShowStoreCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <fa:IconImage Icon="Warehouse" Style="{StaticResource TabButtonIcon}"/>
+                        <TextBlock Text="Bodegas" Style="{StaticResource TabButtonText}"/>
+                    </StackPanel>
+                </RadioButton>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Contenido activo -->
+        <Border Grid.Row="1"
+                Background="{StaticResource panelColor}"
+                CornerRadius="0,0,10,10"
+                Padding="10">
+            <ContentControl Content="{Binding CurrentTableViewModel}"/>
+        </Border>
+
+    </Grid>
+</UserControl>

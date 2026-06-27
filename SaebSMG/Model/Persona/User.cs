@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace SaebSMG.Model.Persona
 {
-    internal class User:Person
+    public class User:Person
     {
         public string Username { get; set; }
         public string Password { get; set; }

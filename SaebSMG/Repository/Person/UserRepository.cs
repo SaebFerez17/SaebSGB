@@ -17,9 +17,22 @@ namespace SaebSMG.Repository.Person
             {
                 using SqlConnection connection = ConnectionDB.GetConnection();
                 var user = connection.QueryFirstOrDefault<User>(
-                    "SELECT * FROM Users WHERE Username = @username AND Password = @password AND IsActive = 1",
-                    new { username = credential.UserName, password = credential.Password });
-                return user != null;
+                    "SELECT * FROM Users WHERE Username = @username AND IsActive = 1",
+                    new { username = credential.UserName });
+
+                if (user == null) return false;
+
+                if (PasswordHasher.Verify(credential.Password, user.Password))
+                    return true;
+
+                // Migración automática: contraseña en texto plano (legado)
+                if (!PasswordHasher.IsHashed(user.Password) && user.Password == credential.Password)
+                {
+                    UpdatePassword(user.Id, PasswordHasher.Hash(credential.Password));
+                    return true;
+                }
+
+                return false;
             }
             catch
             {
@@ -38,7 +51,64 @@ namespace SaebSMG.Repository.Person
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
+            }
+        }
+
+        public Result GetAll(bool? active, out List<User> users)
+        {
+            users = new List<User>();
+            try
+            {
+                using SqlConnection connection = ConnectionDB.GetConnection();
+                string sql = active == true ? "SELECT * FROM Users WHERE IsActive = 1 ORDER BY Id ASC" :
+                             active == false ? "SELECT * FROM Users WHERE IsActive = 0 ORDER BY Id ASC" :
+                                               "SELECT * FROM Users ORDER BY Id ASC";
+                users = connection.Query<User>(sql).ToList();
+                return Result.Ok(EnumTypeStates.Success, "Usuarios obtenidos correctamente");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
+            }
+        }
+
+        public Result Search(string text, bool isDeleted, out List<User> users)
+        {
+            users = new List<User>();
+            try
+            {
+                if (string.IsNullOrWhiteSpace(text))
+                    return GetAll(!isDeleted, out users);
+
+                using SqlConnection connection = ConnectionDB.GetConnection();
+                string sql = isDeleted
+                    ? "SELECT * FROM Users WHERE IsActive = 0 AND (Username LIKE '%' + @text + '%' OR Name LIKE '%' + @text + '%' OR LastName LIKE '%' + @text + '%' OR Cc LIKE '%' + @text + '%')"
+                    : "SELECT * FROM Users WHERE IsActive = 1 AND (Username LIKE '%' + @text + '%' OR Name LIKE '%' + @text + '%' OR LastName LIKE '%' + @text + '%' OR Cc LIKE '%' + @text + '%')";
+                users = connection.Query<User>(sql, new { text }).ToList();
+                return Result.Ok(EnumTypeStates.Success, "Búsqueda realizada");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
+            }
+        }
+
+        public Result Activate(int id)
+        {
+            try
+            {
+                using SqlConnection connection = ConnectionDB.GetConnection();
+                connection.Execute("UPDATE Users SET IsActive = 1 WHERE Id = @id", new { id });
+                return Result.Ok(EnumTypeStates.Activated, "Usuario activado");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -54,7 +124,8 @@ namespace SaebSMG.Repository.Person
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -70,7 +141,8 @@ namespace SaebSMG.Repository.Person
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -93,14 +165,15 @@ namespace SaebSMG.Repository.Person
                     user.Address,
                     user.CreationDate,
                     user.Username,
-                    user.Password,
+                    Password = PasswordHasher.Hash(user.Password),
                     user.Role
                 });
                 return Result.Ok(EnumTypeStates.Created, "Usuario creado correctamente");
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -129,7 +202,8 @@ namespace SaebSMG.Repository.Person
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -143,7 +217,25 @@ namespace SaebSMG.Repository.Person
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
+            }
+        }
+
+        public Result UpdatePassword(int userId, string hashedPassword)
+        {
+            try
+            {
+                using SqlConnection connection = ConnectionDB.GetConnection();
+                connection.Execute(
+                    "UPDATE Users SET Password = @hashedPassword WHERE Id = @userId",
+                    new { userId, hashedPassword });
+                return Result.Ok(EnumTypeStates.Updated, "Contraseña actualizada");
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
 
@@ -159,7 +251,8 @@ namespace SaebSMG.Repository.Person
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
     }

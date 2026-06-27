@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SaebSMG.Modelo.Factura
 {
-    internal class BillDetail
+    public class BillDetail
     {
         public int Id { get; set; }
         public int BillId { get; set; }

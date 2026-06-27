@@ -1,0 +1,262 @@
+<UserControl x:Class="SaebSMG.View.Balance.BalanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1100">
+
+    <UserControl.Resources>
+        <!-- Botón de pestaña: resaltado cuando está activo -->
+        <Style x:Key="Tab1Button" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource panelColor}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ShowBillMovements}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource color9}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="Tab2Button" TargetType="Button" BasedOn="{StaticResource ActionButtonStyle}">
+            <Setter Property="Background" Value="{StaticResource panelColor}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ShowMerchandise}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource color9}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="2">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>   <!-- Encabezado / fecha -->
+            <RowDefinition Height="Auto"/>   <!-- Pestañas -->
+            <RowDefinition Height="*"/>      <!-- Contenido -->
+        </Grid.RowDefinitions>
+
+        <!-- ── Encabezado (nombre + filtro de fecha) ── -->
+        <Border Grid.Row="0" Background="{StaticResource panelColor}"
+                CornerRadius="10" Padding="16,12" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="Balance del día"
+                               FontFamily="{StaticResource Montserrat}"
+                               FontSize="20" FontWeight="Medium"
+                               Foreground="{StaticResource titleColor1}"/>
+                    <TextBlock Text="{Binding DateLabel}"
+                               FontFamily="{StaticResource Montserrat}"
+                               FontSize="13"
+                               Foreground="{StaticResource titleColor2}"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <StackPanel Margin="0,0,10,0">
+                        <TextBlock Text="Día" FontSize="11" Foreground="{StaticResource plainTextColor1}"
+                                   FontFamily="{StaticResource Montserrat}" Margin="0,0,0,4"/>
+                        <DatePicker SelectedDate="{Binding SelectedDate}" Width="160"/>
+                    </StackPanel>
+                    <Button Content="Hoy"
+                            Command="{Binding TodayCommand}"
+                            Style="{StaticResource ActionButtonStyle}"
+                            Background="{StaticResource buttonBackground}"
+                            VerticalAlignment="Bottom"
+                            Margin="0,0,8,0"/>
+                    <Button Content="Actualizar"
+                            Command="{Binding RefreshCommand}"
+                            Style="{StaticResource ClearFilterButton}"
+                            VerticalAlignment="Bottom"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ── Pestañas ── -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="Movimiento de factura"
+                    Command="{Binding ShowBillMovementsCommand}"
+                    Style="{StaticResource Tab1Button}"
+                    Margin="0,0,8,0"/>
+            <Button Content="Movimientos de mercancía"
+                    Command="{Binding ShowMerchandiseCommand}"
+                    Style="{StaticResource Tab2Button}"/>
+        </StackPanel>
+
+        <!-- ── Contenido ── -->
+        <Grid Grid.Row="2">
+
+            <!-- Pestaña 1: Movimiento de factura -->
+            <Grid Visibility="{Binding ShowBillMovements, Converter={StaticResource BoolToVisibility}}">
+
+                <!-- Estado vacío -->
+                <Border Background="{StaticResource panelColor}" CornerRadius="10"
+                        Visibility="{Binding NoBillActivities, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="🧾" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <TextBlock Text="No hubo movimientos de factura este día"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="15"
+                                   Foreground="{StaticResource plainTextColor1}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tarjetas -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              Visibility="{Binding HasBillActivities, Converter={StaticResource BoolToVisibility}}">
+                    <ItemsControl ItemsSource="{Binding BillActivities}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource panelColor}" CornerRadius="12"
+                                        Padding="18" Margin="0,0,0,12">
+                                    <StackPanel>
+                                        <!-- Encabezado de la tarjeta -->
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="18" FontWeight="Bold"
+                                                           Foreground="{StaticResource titleColor1}"
+                                                           FontFamily="{StaticResource Montserrat}"/>
+                                                <TextBlock FontSize="13"
+                                                           Foreground="{StaticResource titleColor2}"
+                                                           FontFamily="{StaticResource Montserrat}"
+                                                           Margin="0,2,0,0">
+                                                    <Run Text="Cliente: "/><Run Text="{Binding ClientName, Mode=OneWay}"/>
+                                                </TextBlock>
+                                                <TextBlock FontSize="12"
+                                                           Foreground="{StaticResource plainTextColor1}"
+                                                           FontFamily="{StaticResource Montserrat}">
+                                                    <Run Text="Fecha: "/><Run Text="{Binding DateLabel, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+
+                                            <!-- Estado de entrega -->
+                                            <Border Grid.Column="1" CornerRadius="10" Padding="10,5"
+                                                    VerticalAlignment="Top">
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="Background" Value="{StaticResource color2}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsFullyDelivered}" Value="True">
+                                                                <Setter Property="Background" Value="{StaticResource color9}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock Text="{Binding DeliveryStatusLabel}"
+                                                           FontSize="11" Foreground="White"
+                                                           FontFamily="{StaticResource Montserrat}"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Separador -->
+                                        <Border Height="1" Background="#1A3F7A" Margin="0,12"/>
+
+                                        <!-- Eventos del día -->
+                                        <ItemsControl ItemsSource="{Binding Events}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,4">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+
+                                                        <TextBlock Grid.Column="0" Text="{Binding TimeLabel}"
+                                                                   FontSize="12"
+                                                                   Foreground="{StaticResource plainTextColor1}"
+                                                                   FontFamily="{StaticResource Montserrat}"
+                                                                   VerticalAlignment="Center"
+                                                                   Margin="0,0,14,0"/>
+
+                                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}"
+                                                                       FontSize="14" FontWeight="Medium"
+                                                                       Foreground="{StaticResource titleColor1}"
+                                                                       FontFamily="{StaticResource Montserrat}"/>
+                                                            <TextBlock Text="{Binding Detail}"
+                                                                       FontSize="12"
+                                                                       Foreground="{StaticResource titleColor2}"
+                                                                       FontFamily="{StaticResource Montserrat}"
+                                                                       Visibility="{Binding Detail, Converter={StaticResource StringToVisibility}}"/>
+                                                        </StackPanel>
+
+                                                        <Button Grid.Column="2" Content="Abrir"
+                                                                Visibility="{Binding IsShipment, Converter={StaticResource BoolToVisibility}}"
+                                                                Command="{Binding DataContext.OpenShipmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                CommandParameter="{Binding ShipmentId}"
+                                                                Style="{StaticResource ActionButtonStyle}"
+                                                                Background="{StaticResource buttonBackground}"
+                                                                VerticalAlignment="Center"/>
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Pestaña 2: Movimientos de mercancía (Kardex) -->
+            <Grid Visibility="{Binding ShowMerchandise, Converter={StaticResource BoolToVisibility}}">
+
+                <!-- Estado vacío -->
+                <Border Background="{StaticResource panelColor}" CornerRadius="10"
+                        Visibility="{Binding NoMovements, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                        <TextBlock Text="📦" FontSize="40" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <TextBlock Text="No hubo movimientos de mercancía este día"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   FontSize="15"
+                                   Foreground="{StaticResource plainTextColor1}"
+                                   HorizontalAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Tabla -->
+                <Border Background="{StaticResource panelColor}" CornerRadius="10"
+                        Visibility="{Binding HasMovements, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="MOVIMIENTOS DE MERCANCÍA"
+                                   FontSize="11" FontWeight="Medium"
+                                   Foreground="{StaticResource plainTextColor1}"
+                                   FontFamily="{StaticResource Montserrat}"
+                                   Margin="14,12,0,8"/>
+                        <DataGrid Grid.Row="1"
+                                  Style="{StaticResource CrudDataGridStyle}"
+                                  ItemsSource="{Binding Movements}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  Margin="0,0,0,8">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Hora"       Binding="{Binding TimeLabel}"  Width="80"/>
+                                <DataGridTextColumn Header="Código"     Binding="{Binding Code}"       Width="90"/>
+                                <DataGridTextColumn Header="Ítem"       Binding="{Binding ItemName}"   Width="*"/>
+                                <DataGridTextColumn Header="Bodega"     Binding="{Binding Store}"      Width="150"/>
+                                <DataGridTextColumn Header="Tipo"       Binding="{Binding TypeLabel}"  Width="100"/>
+                                <DataGridTextColumn Header="Cantidad"   Binding="{Binding Quantity}"   Width="100"/>
+                                <DataGridTextColumn Header="Referencia" Binding="{Binding Reference}"  Width="170"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

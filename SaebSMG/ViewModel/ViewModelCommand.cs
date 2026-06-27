@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Input;
 
-namespace SaebSMG.View
+namespace SaebSMG.ViewModel
 {
     public class ViewModelCommand : ICommand
     {
@@ -43,6 +43,9 @@ namespace SaebSMG.View
         {
             _execute(parameter);
         }
-        
+
+        public void RaiseCanExecuteChanged() => CommandManager.InvalidateRequerySuggested();
+
+
     }
 }

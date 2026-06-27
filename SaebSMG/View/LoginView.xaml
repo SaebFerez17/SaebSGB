@@ -28,10 +28,6 @@
     </Window.Visibility>
 
     <Border CornerRadius="50">
-        <!--<Border.Background>
-            <ImageBrush ImageSource="/Images/Logo.jpg"
-                            Stretch="UniformToFill"/>
-        </Border.Background>-->
 
         <Border CornerRadius="20"
                 BorderThickness="7"
@@ -155,7 +151,7 @@
                         VerticalAlignment="Center"/>
                     </Grid>
 
-                    <TextBlock Text="Username"
+                    <TextBlock Text="Usuario"
                                Foreground="DarkGray"
                                FontSize="12"
                                FontWeight="Medium"
@@ -182,7 +178,7 @@
                         </TextBox.Background>
                     </TextBox>
 
-                    <TextBlock Text="Password"
+                    <TextBlock Text="Contraseña"
                                Foreground="DarkGray"
                                FontSize="12"
                                FontWeight="Medium"
@@ -206,7 +202,7 @@
                     <Button x:Name="btnLogin"        
                             Command="{Binding LoginCommand}"
                             BorderThickness="0"
-                            Content="LOG IN"
+                            Content="INICIAR SESIÓN"
                             Foreground="White"
                             FontSize="12"
                             FontFamily="Montserrat"
@@ -236,12 +232,12 @@
                     <StackPanel Orientation="Horizontal"
                                 HorizontalAlignment="Center"
                                 Margin="0,20,0,0">
-                        <TextBlock Text="Forgot Password?"
+                        <TextBlock Text="¿Olvidaste tu contraseña?"
                                Foreground="DarkGray"
                                FontSize="12"
                                FontWeight="Medium"
                                FontFamily="Montserrat"/>
-                        <TextBlock Text="Reset"
+                        <TextBlock Text="Reseterar"
                                Foreground="White"
                                FontSize="12"
                                FontWeight="Medium"

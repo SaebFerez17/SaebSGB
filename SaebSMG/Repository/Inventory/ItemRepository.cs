@@ -25,7 +25,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result Search(string text, out List<Item> items)
@@ -43,7 +44,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result Create(Item item)
@@ -58,7 +60,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result Update(Item item)
@@ -73,7 +76,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result Deactivate(Item item)
@@ -87,7 +91,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result Activate(Item item)
@@ -101,7 +106,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result Exist(int code, out bool exists)
@@ -116,7 +122,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result SearchDeleted(string text, out List<Item> items)
@@ -133,7 +140,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
         public Result SearchWithStock(string text, bool isDeleted, out DataTable result)
@@ -195,7 +203,8 @@ namespace SaebSMG.Repository.Inventory
             }
             catch (Exception ex)
             {
-                return Result.Fail(EnumTypeStates.Error, ex.Message);
+                System.Diagnostics.Debug.WriteLine(ex.ToString());
+                return Result.Fail(EnumTypeStates.DbError, "Error de base de datos.");
             }
         }
     }

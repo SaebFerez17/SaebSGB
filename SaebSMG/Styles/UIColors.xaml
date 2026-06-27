@@ -15,17 +15,27 @@
     <Color x:Key="winBorderColor3">#4DA3FF</Color>
 
     <!--Color Palette-->
-    <SolidColorBrush x:Key="color1" Color="#1E6FFF"/>
-    <SolidColorBrush x:Key="color2" Color="#0F52BA"/>
-    <SolidColorBrush x:Key="color3" Color="#00AEEF"/>
-    <SolidColorBrush x:Key="color4" Color="#4DA3FF"/>
-    <SolidColorBrush x:Key="color5" Color="#5C7CFA"/>
-    <SolidColorBrush x:Key="color6" Color="#F2A65A"/>
-    <SolidColorBrush x:Key="color7" Color="#E38B4A"/>
-    <SolidColorBrush x:Key="color8" Color="#A7C7FF"/>
-    <SolidColorBrush x:Key="color9" Color="#00D1C1"/>
-    <SolidColorBrush x:Key="color10" Color="#D9E6FF"/>
-    
+    <SolidColorBrush x:Key="color1" Color="#2563EB"/>
+    <!-- Azul principal -->
+    <SolidColorBrush x:Key="color2" Color="#1E40AF"/>
+    <!-- Azul oscuro -->
+    <SolidColorBrush x:Key="color3" Color="#06B6D4"/>
+    <!-- Cian -->
+    <SolidColorBrush x:Key="color4" Color="#38BDF8"/>
+    <!-- Azul cielo -->
+    <SolidColorBrush x:Key="color5" Color="#8B5CF6"/>
+    <!-- Violeta suave -->
+    <SolidColorBrush x:Key="color6" Color="#F59E0B"/>
+    <!-- Naranja -->
+    <SolidColorBrush x:Key="color7" Color="#EF4444"/>
+    <!-- Rojo -->
+    <SolidColorBrush x:Key="color8" Color="#94A3B8"/>
+    <!-- Gris moderno -->
+    <SolidColorBrush x:Key="color9" Color="#10B981"/>
+    <!-- Verde -->
+    <SolidColorBrush x:Key="color10" Color="#F1F5F9"/>
+    <!-- Fondo claro -->
+
     <!--Font Colors-->
     <SolidColorBrush x:Key="titleColor1" Color="#E6F0FF"/>
     <SolidColorBrush x:Key="titleColor2" Color="#C9DBFF"/>

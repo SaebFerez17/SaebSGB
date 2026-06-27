@@ -1,0 +1,96 @@
+<UserControl x:Class="SaebSMG.View.Item.LowStockAlertView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Header ── -->
+        <Border Grid.Row="0"
+                Background="{StaticResource panelColor}"
+                CornerRadius="10" Padding="16,12"
+                Margin="0,0,0,8">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="Alertas de stock bajo"
+                               FontFamily="{DynamicResource Montserrat}"
+                               FontSize="18" FontWeight="Bold"
+                               Foreground="{StaticResource titleColor1}"
+                               VerticalAlignment="Center"/>
+
+                    <Border Background="#2E1A00" CornerRadius="10"
+                            Padding="10,3" Margin="12,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Count}"
+                                   Foreground="#FBBF24"
+                                   FontFamily="{DynamicResource Montserrat}"
+                                   FontSize="13" FontWeight="SemiBold"/>
+                    </Border>
+
+                    <TextBlock Text=" artículo(s) con stock insuficiente"
+                               FontFamily="{DynamicResource Montserrat}"
+                               FontSize="13"
+                               Foreground="{StaticResource plainTextColor1}"
+                               VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Button HorizontalAlignment="Right"
+                        Content="↻ Actualizar"
+                        Command="{Binding RefreshCommand}"
+                        Style="{StaticResource ActionButtonStyle}"
+                        Background="{StaticResource buttonBackground}"/>
+            </Grid>
+        </Border>
+
+        <!-- ── Tabla ── -->
+        <Border Grid.Row="1" CornerRadius="10" Background="{StaticResource panelColor}">
+            <DataGrid Style="{StaticResource CrudDataGridStyle}"
+                      ItemsSource="{Binding Alerts}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      CanUserAddRows="False"
+                      CanUserReorderColumns="False">
+                <DataGrid.Columns>
+
+                    <DataGridTextColumn Header="Código"
+                                        Binding="{Binding [Código]}"
+                                        Width="90"/>
+
+                    <DataGridTextColumn Header="Ítem"
+                                        Binding="{Binding [Ítem]}"
+                                        Width="*"/>
+
+                    <DataGridTextColumn Header="Bodega"
+                                        Binding="{Binding [Bodega]}"
+                                        Width="160"/>
+
+                    <DataGridTemplateColumn Header="Stock actual" Width="120">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="#2E1A00" CornerRadius="8"
+                                        Padding="10,3" HorizontalAlignment="Center">
+                                    <TextBlock Text="{Binding [Stock]}"
+                                               Foreground="#FBBF24"
+                                               FontFamily="{DynamicResource Montserrat}"
+                                               FontSize="12" FontWeight="SemiBold"/>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+
+                    <DataGridTextColumn Header="Mínimo"
+                                        Binding="{Binding [Mínimo]}"
+                                        Width="90"/>
+
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+    </Grid>
+</UserControl>

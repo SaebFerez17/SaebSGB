@@ -1,0 +1,400 @@
+<Window x:Class="SaebSMG.View.Shipment.AddShipmentDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        mc:Ignorable="d"
+        Title="Generar envío"
+        Height="760" Width="1300"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+        <!-- Botón-fila para cada factura (resalta cuando está enfocada) -->
+        <Style x:Key="BillRowButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" CornerRadius="8" Padding="10,8"
+                                Background="#123366" BorderBrush="#1A3F7A" BorderThickness="1">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#16386F"/>
+                            </Trigger>
+                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#1E4D99"/>
+                                <Setter TargetName="bd" Property="BorderBrush" Value="#3D7BE6"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border CornerRadius="16" BorderThickness="1">
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#1E6FFF" Offset="0.3"/>
+                <GradientStop Color="#00AEEF" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Border.Background>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#0A1F3D" Offset="0"/>
+                <GradientStop Color="#0F2A52" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.Background>
+
+        <Grid Margin="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ── Header ── -->
+            <Border Grid.Row="0" BorderThickness="0,0,0,1" Padding="20,16">
+                <Border.BorderBrush><SolidColorBrush Color="#1A3F7A"/></Border.BorderBrush>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Generar envío"
+                               FontFamily="{StaticResource Montserrat}"
+                               FontSize="20" FontWeight="Medium"
+                               Foreground="#E6F0FF" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1"
+                            Content="&#10005;"
+                            Command="{Binding CancelCommand}"
+                            Style="{StaticResource WindowCloseButton}"/>
+                </Grid>
+            </Border>
+
+            <!-- ── Cuerpo: facturas | (ítems de la factura  ó  consolidado del envío) ── -->
+            <Grid Grid.Row="1" Margin="20,14,20,8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="340"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Columna izquierda: botón Envío + lista de facturas -->
+                <Border Grid.Column="0" CornerRadius="12" Background="#0E2750"
+                        BorderBrush="#1A3F7A" BorderThickness="1" Padding="12">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- Botón Envío: muestra cómo va el envío con todos los artículos -->
+                        <Button Grid.Row="0"
+                                Command="{Binding ShowShipmentCommand}"
+                                Content="{Binding ShipmentButtonLabel}"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Background="{StaticResource color9}"
+                                HorizontalAlignment="Stretch"
+                                Margin="0,0,0,10"/>
+
+                        <!-- Buscador: número de factura o cliente -->
+                        <Grid Grid.Row="1" Margin="0,0,0,10">
+                            <TextBox x:Name="SearchBox"
+                                     Style="{StaticResource SearchBoxStyle}"
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="Buscar por N° de factura o cliente..."
+                                       IsHitTestVisible="False"
+                                       FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                       Foreground="#7F9BCF" VerticalAlignment="Center" Margin="8,0,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+
+                        <TextBlock Grid.Row="2" Text="FACTURAS CON MATERIAL PENDIENTE"
+                                   FontFamily="{StaticResource Montserrat}" FontSize="11" FontWeight="Medium"
+                                   Foreground="#7F9BCF" Margin="2,0,0,8"/>
+
+                        <TextBlock Grid.Row="3" Text="No hay facturas con material pendiente."
+                                   FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                   Foreground="#7F9BCF" TextWrapping="Wrap"
+                                   VerticalAlignment="Top"
+                                   Visibility="{Binding NoBills, Converter={StaticResource BoolToVisibility}}"/>
+
+                        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Bills}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource BillRowButton}"
+                                                Command="{Binding DataContext.SelectBillCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}">
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding BillTitle}"
+                                                           FontFamily="{StaticResource Montserrat}" FontSize="14" FontWeight="Medium"
+                                                           Foreground="#E6F0FF"/>
+                                                <TextBlock Text="{Binding ClientName}"
+                                                           FontFamily="{StaticResource Montserrat}" FontSize="12"
+                                                           Foreground="#C9DBFF" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Summary}"
+                                                           FontFamily="{StaticResource Montserrat}" FontSize="11"
+                                                           Foreground="#7F9BCF"/>
+                                                <Border CornerRadius="6" Background="#0E3A66" Padding="6,3" Margin="0,6,0,0"
+                                                        HorizontalAlignment="Left"
+                                                        Visibility="{Binding HasSelection, Converter={StaticResource BoolToVisibility}}">
+                                                    <TextBlock Text="{Binding SelectionBadge}"
+                                                               FontFamily="{StaticResource Montserrat}" FontSize="11" FontWeight="Medium"
+                                                               Foreground="{StaticResource color9}"/>
+                                                </Border>
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Columna derecha: panel de trabajo -->
+                <Border Grid.Column="2" CornerRadius="12" Background="{StaticResource panelColor}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- ════ Vista A: ítems de la factura enfocada ════ -->
+                        <Grid Grid.Row="0" Grid.RowSpan="2"
+                              Visibility="{Binding IsBillView, Converter={StaticResource BoolToVisibility}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Sin factura enfocada -->
+                            <TextBlock Grid.Row="0" Grid.RowSpan="2"
+                                       Text="Selecciona una factura a la izquierda para ver y despachar sus ítems pendientes."
+                                       FontFamily="{StaticResource Montserrat}" FontSize="14"
+                                       Foreground="{StaticResource plainTextColor1}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"
+                                       Visibility="{Binding HasSelectedBill, Converter={StaticResource InverseBoolToVisibility}}"/>
+
+                            <TextBlock Grid.Row="0" Text="{Binding CurrentBillTitle}"
+                                       FontFamily="{StaticResource Montserrat}" FontSize="13" FontWeight="Medium"
+                                       Foreground="{StaticResource plainTextColor1}" Margin="14,12,0,8"
+                                       Visibility="{Binding HasSelectedBill, Converter={StaticResource BoolToVisibility}}"/>
+
+                            <DataGrid Grid.Row="1"
+                                      Style="{StaticResource CrudDataGridStyle}"
+                                      ItemsSource="{Binding CurrentItems}"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="False"
+                                      CanUserAddRows="False"
+                                      Margin="0,0,0,8"
+                                      Visibility="{Binding HasSelectedBill, Converter={StaticResource BoolToVisibility}}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Código"   Binding="{Binding Code}" Width="80"  IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Material" Binding="{Binding Name}" Width="*"   IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Pend."    Binding="{Binding Pending}" Width="70" IsReadOnly="True"/>
+
+                                    <DataGridTemplateColumn Header="Despachar" Width="150">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <Button Content="-" Command="{Binding DecrementCommand}"
+                                                            Style="{StaticResource TableActionButtonStyle}"
+                                                            Width="24" Height="24"/>
+                                                    <TextBox Text="{Binding DispatchQuantity, UpdateSourceTrigger=LostFocus}"
+                                                             Width="48" Height="28" Margin="6,0" Padding="0"
+                                                             TextAlignment="Center" VerticalContentAlignment="Center"/>
+                                                    <Button Content="+" Command="{Binding IncrementCommand}"
+                                                            Style="{StaticResource TableActionButtonStyle}"
+                                                            Width="24" Height="24"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+
+                                    <DataGridTextColumn Header="Peso (kg)" Width="90" IsReadOnly="True"
+                                                        Binding="{Binding LineWeight, StringFormat='{}{0:0.00}'}"/>
+
+                                    <DataGridTemplateColumn Header="Bodega" Width="150">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <ComboBox ItemsSource="{Binding Stores}"
+                                                          SelectedItem="{Binding SelectedStore, UpdateSourceTrigger=PropertyChanged}"
+                                                          Height="30" Margin="4,2">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <TextBlock Text="{Binding Name}"/>
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Grid>
+
+                        <!-- ════ Vista B: consolidado del envío (todos los artículos) ════ -->
+                        <Grid Grid.Row="0" Grid.RowSpan="2"
+                              Visibility="{Binding IsShipmentView, Converter={StaticResource BoolToVisibility}}">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="ARTÍCULOS DEL ENVÍO (TODAS LAS FACTURAS)"
+                                       FontFamily="{StaticResource Montserrat}" FontSize="11" FontWeight="Medium"
+                                       Foreground="{StaticResource plainTextColor1}" Margin="14,12,0,8"/>
+
+                            <TextBlock Grid.Row="0" Grid.RowSpan="2"
+                                       Text="Aún no has seleccionado artículos. Abre una factura y asigna cantidades a despachar."
+                                       FontFamily="{StaticResource Montserrat}" FontSize="14"
+                                       Foreground="{StaticResource plainTextColor1}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"
+                                       Visibility="{Binding HasShipmentItems, Converter={StaticResource InverseBoolToVisibility}}"/>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="8,0,8,8"
+                                          Visibility="{Binding HasShipmentItems, Converter={StaticResource BoolToVisibility}}">
+                                <!-- Cada factura es un separador (estilo actual) con sus artículos debajo -->
+                                <ItemsControl ItemsSource="{Binding ShipmentItemsView.Groups}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,0,0,6">
+                                                <!-- Separador de factura -->
+                                                <Border Background="#123366" CornerRadius="6"
+                                                        Padding="12,7" Margin="0,8,0,2">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Name}"
+                                                                   FontFamily="{StaticResource Montserrat}"
+                                                                   FontSize="14" FontWeight="Medium"
+                                                                   Foreground="{StaticResource color9}"/>
+                                                        <TextBlock Text="{Binding ItemCount, StringFormat='  ·  {0} ítem(s)'}"
+                                                                   FontFamily="{StaticResource Montserrat}"
+                                                                   FontSize="12" Foreground="#7F9BCF"
+                                                                   VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <!-- Artículos de la factura -->
+                                                <ItemsControl ItemsSource="{Binding Items}" Margin="2,2,0,4">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="6,4,6,4">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="*"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                    <ColumnDefinition Width="Auto"/>
+                                                                </Grid.ColumnDefinitions>
+
+                                                                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                                                    <TextBlock Text="•" Foreground="#7F9BCF" Margin="0,0,8,0"
+                                                                               FontFamily="{StaticResource Montserrat}" FontSize="13"/>
+                                                                    <TextBlock Text="{Binding Code}" Foreground="#7F9BCF" Margin="0,0,8,0"
+                                                                               FontFamily="{StaticResource Montserrat}" FontSize="13"/>
+                                                                    <TextBlock Text="{Binding Name}" Foreground="{StaticResource plainTextColor1}"
+                                                                               FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                                               TextTrimming="CharacterEllipsis"/>
+                                                                </StackPanel>
+
+                                                                <TextBlock Grid.Column="1"
+                                                                           Text="{Binding DispatchQuantity, StringFormat='Cant: {0}'}"
+                                                                           Foreground="{StaticResource plainTextColor1}"
+                                                                           FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                                           Margin="12,0" VerticalAlignment="Center"/>
+                                                                <TextBlock Grid.Column="2"
+                                                                           Text="{Binding SelectedStore.Name}"
+                                                                           Foreground="#7F9BCF"
+                                                                           FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                                           Margin="12,0" VerticalAlignment="Center"/>
+                                                                <TextBlock Grid.Column="3"
+                                                                           Text="{Binding LineWeight, StringFormat='{}{0:0.00} kg'}"
+                                                                           Foreground="#7F9BCF"
+                                                                           FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                                                           Margin="12,0,0,0" VerticalAlignment="Center"/>
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ── Footer ── -->
+            <Border Grid.Row="2" BorderThickness="0,1,0,0" Padding="20,12">
+                <Border.BorderBrush><SolidColorBrush Color="#1A3F7A"/></Border.BorderBrush>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Peso total (izquierda) -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Peso total:" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                   Foreground="#7F9BCF" Margin="0,0,8,0"/>
+                        <TextBlock Text="{Binding TotalWeightLabel}" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource Montserrat}" FontSize="16" FontWeight="Medium"
+                                   Foreground="{StaticResource color9}"/>
+                    </StackPanel>
+
+                    <!-- Fletero + acciones (derecha) -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <TextBlock Text="Fletero" VerticalAlignment="Center"
+                                   FontFamily="{StaticResource Montserrat}" FontSize="13"
+                                   Foreground="#7F9BCF" Margin="0,0,10,0"/>
+                        <ComboBox Width="220" Height="36" VerticalAlignment="Center"
+                                  Margin="0,0,16,0"
+                                  ItemsSource="{Binding Freighters}"
+                                  SelectedItem="{Binding SelectedFreighter}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}"/>
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <Button Content="Cancelar"
+                                Command="{Binding CancelCommand}"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Background="{StaticResource color2}"
+                                Margin="0,0,8,0"/>
+                        <Button Content="Generar envío"
+                                Command="{Binding GenerateCommand}"
+                                Style="{StaticResource ActionButtonStyle}"
+                                Background="{StaticResource color9}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

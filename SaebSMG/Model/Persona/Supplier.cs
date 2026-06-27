@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace SaebSMG.Modelo.Persona
 {
-    internal class Supplier
+    public class Supplier
     {
         public string Address { get; set; }
         public string Name { get; set; }

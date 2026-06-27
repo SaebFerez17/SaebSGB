@@ -1,0 +1,89 @@
+<UserControl x:Class="SaebSMG.View.Client.ClientBalanceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:SaebSMG.View.Client"
+             mc:Ignorable="d"
+             d:DesignHeight="700" d:DesignWidth="1000">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- ── Barra de búsqueda ── -->
+        <Border Grid.Row="0"
+                Background="{StaticResource panelColor}"
+                CornerRadius="10" Padding="12,10"
+                Margin="0,0,0,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBox Grid.Column="0"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource SearchBoxStyle}"/>
+
+                <Button Grid.Column="2"
+                        Content="Limpiar"
+                        Command="{Binding ClearSearchCommand}"
+                        Style="{StaticResource ClearFilterButton}"
+                        ToolTip="Limpiar búsqueda"/>
+            </Grid>
+        </Border>
+
+        <!-- ── Tabla de clientes ── -->
+        <Border Grid.Row="1" CornerRadius="10" Background="{StaticResource panelColor}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <DataGrid Grid.Row="0"
+                          Style="{StaticResource CrudDataGridStyle}"
+                          ItemsSource="{Binding Clients}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Cédula"   Binding="{Binding Cc}"       Width="150"/>
+                        <DataGridTextColumn Header="Nombre"   Binding="{Binding FullName}" Width="*"/>
+                        <DataGridTextColumn Header="Teléfono" Binding="{Binding Phone}"    Width="150"/>
+                        <DataGridTextColumn Header="Dirección" Binding="{Binding Address}" Width="220"/>
+
+                        <DataGridTemplateColumn Header="" Width="180">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Ver pendientes"
+                                            HorizontalAlignment="Center"
+                                            VerticalAlignment="Center"
+                                            Height="32"
+                                            FontSize="12"
+                                            Style="{StaticResource ActionButtonStyle}"
+                                            Background="{StaticResource buttonBackground}"
+                                            Command="{Binding DataContext.OpenBalanceCommand,
+                                                      RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"
+                                            ToolTip="Ver materiales pendientes y facturas"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBlock Grid.Row="1"
+                           Text="{Binding ResultSummary}"
+                           Margin="14,8"
+                           FontSize="12"
+                           FontFamily="{StaticResource Montserrat}"
+                           Foreground="{StaticResource plainTextColor1}"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
